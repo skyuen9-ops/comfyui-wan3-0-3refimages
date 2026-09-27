@@ -34,3 +34,9 @@ docker build --build-arg HF_TOKEN=$HF_TOKEN --build-arg CIVITAI_API_KEY=$CIVITAI
 - `workflow.json` — the raw workflow, as you designed it in ComfyUI
 - `api-workflow.json` — converted to ComfyUI's `/prompt` API shape (use this for serverless)
 - `README.md` — this file
+---
+
+## 480p → 1080p video upscaler (RunPod Pod)
+
+See [`upscale/README.md`](upscale/README.md). In short, run `bash upscale/start.sh` on the pod,
+put videos in `/workspace/upscale/input/`, and collect `<name>_1080p.mp4` from `/workspace/upscale/output/`.

@@ -1,0 +1,54 @@
+{
+  "1": {
+    "class_type": "UpscaleModelLoader",
+    "_meta": {"title": "Load Upscale Model"},
+    "inputs": {"model_name": "RealESRGAN_x4plus.pth"}
+  },
+  "2": {
+    "class_type": "VHS_LoadVideoPath",
+    "_meta": {"title": "Load 480p Video (one chunk)"},
+    "inputs": {
+      "video": "/workspace/upscale/input/example.mp4",
+      "force_rate": 0,
+      "custom_width": 0,
+      "custom_height": 0,
+      "frame_load_cap": 48,
+      "skip_first_frames": 0,
+      "select_every_nth": 1,
+      "format": "None"
+    }
+  },
+  "3": {
+    "class_type": "ImageUpscaleWithModel",
+    "_meta": {"title": "AI Upscale (Real-ESRGAN)"},
+    "inputs": {"upscale_model": ["1", 0], "image": ["2", 0]}
+  },
+  "4": {
+    "class_type": "ImageScale",
+    "_meta": {"title": "Resize to 1080p"},
+    "inputs": {
+      "image": ["3", 0],
+      "upscale_method": "lanczos",
+      "width": 1920,
+      "height": 1080,
+      "crop": "disabled"
+    }
+  },
+  "5": {
+    "class_type": "VHS_VideoCombine",
+    "_meta": {"title": "Save 1080p Chunk"},
+    "inputs": {
+      "images": ["4", 0],
+      "frame_rate": 30,
+      "loop_count": 0,
+      "filename_prefix": "upscale_tmp/example/chunk",
+      "format": "video/h264-mp4",
+      "pix_fmt": "yuv420p",
+      "crf": 16,
+      "save_metadata": false,
+      "trim_to_audio": false,
+      "pingpong": false,
+      "save_output": true
+    }
+  }
+}
