@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bedtime Story Ritual</title>
+<meta name="claude:search" content="A ten-minute bedtime ritual for a young child: a minute of breathing with a glowing moon, a gentle story read aloud by the device, and a goodnight. There is a different calm story for each night of the week, the child's name can be woven into the story, and a row of stars counts the nights. It looks like a hushed night sky with a moon over sleepy hills.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE hushed occasion: tender, slow, few hues
+   IDEA a night-light storybook: the moon is the clock and the guide
+   PICTURE moon over layered sleepy hills; the moon breathes, then fills like a clock as the story plays
+   COLOUR deep indigo night (fixed, both themes), moon cream #f6e7b4, soft lilac #b9a7e0
+   TYPE Fraunces for titles and story text, Nunito for controls
+   LAYOUT scene band on top, then steps + story column; phone stacks scene, controls, story */
+:root{color-scheme:dark;--bg:#141433;--deep:#0d0d26;--ink:#efeaf8;--soft:#b6b0cf;--moon:#f6e7b4;--lil:#b9a7e0;--hill1:#26265a;--hill2:#1d1d49;--hill3:#17173c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.story{font-family:Fraunces,Georgia,serif}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:600;text-wrap:balance}
+h2{font-size:26px;line-height:1.1;margin:0 0 6px;font-weight:600}
+.scene{position:relative;height:clamp(260px,42vh,420px);background:linear-gradient(#0d0d26,#1f1f52 70%,#2a2a63);overflow:hidden}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.scene .cap{position:absolute;left:max(5vw,16px);top:clamp(18px,3vw,36px);max-width:560px}
+.cap p{margin:8px 0 0;color:var(--soft)}
+#moon{transform-origin:center;transform-box:fill-box;transition:transform 4s ease-in-out}
+.wrap{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(20px,4vw,56px);padding:clamp(24px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.panel{background:#1b1b42;border:1px solid #2e2e66;border-radius:18px;padding:20px}
+.steps{list-style:none;margin:0 0 18px;padding:0}
+.steps li{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:9px 0;color:var(--soft);border-bottom:1px solid #2a2a5c}
+.steps li:last-child{border:0}
+.steps b{color:var(--ink);font-weight:600}
+.steps .t{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--lil)}
+.steps li.on{color:var(--ink)}.steps li.on .t{color:var(--moon)}
+.steps li.done{opacity:.55}
+label{display:block;font-size:14px;color:var(--soft);margin:14px 0 6px}
+input,select{width:100%;font:16px Nunito,sans-serif;color:var(--ink);background:#13133a;border:1px solid #3a3a78;border-radius:12px;padding:11px 12px;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button{font:700 16px Nunito,sans-serif;min-height:48px;padding:0 20px;border-radius:999px;border:1px solid #3a3a78;background:#22224f;color:var(--ink);cursor:pointer}
+button:hover{background:#2c2c60}
+button.go{background:var(--moon);color:#1a1a3a;border-color:var(--moon)}
+button.go:hover{background:#fff2c8}
+button:disabled{opacity:.45;cursor:default}
+.range{display:flex;align-items:center;gap:10px}
+input[type=range]{padding:0;accent-color:var(--lil);border:0;background:none}
+.stars{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.stars span{width:20px;height:20px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);background:#34346a}
+.stars span.lit{background:var(--moon)}
+.note{font-size:14px;color:var(--soft);margin:10px 0 0}
+.status{font-size:15px;color:var(--lil);min-height:24px;margin:0 0 10px}
+.story{font-size:clamp(19px,2.1vw,22px);line-height:1.7;max-width:36em}
+.story p{margin:0 0 .9em;transition:color .6s,opacity .6s}
+.story.playing p{opacity:.45}
+.story.playing p.cur{opacity:1;color:#fff8de}
+.meta{color:var(--soft);font-size:15px;margin:0 0 18px}
+.days{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px}
+.days button{min-height:44px;padding:0 14px;font-size:14px}
+.days button[aria-pressed=true]{background:var(--lil);color:#1a1a3a;border-color:var(--lil)}
+.dim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 2s}
+body.night .dim{opacity:.35}
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){#moon{transition:none}}
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="false">
+  <svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A moon over sleepy hills">
+    <defs>
+      <radialGradient id="glow"><stop offset="0" stop-color="#f6e7b4" stop-opacity=".45"/><stop offset="1" stop-color="#f6e7b4" stop-opacity="0"/></radialGradient>
+      <clipPath id="mc"><circle cx="880" cy="140" r="62"/></clipPath>
+    </defs>
+    <g id="sky"></g>
+    <g id="moon">
+      <circle cx="880" cy="140" r="150" fill="url(#glow)"/>
+      <circle cx="880" cy="140" r="62" fill="#f6e7b4"/>
+      <circle cx="858" cy="122" r="10" fill="#e8d59a"/><circle cx="900" cy="160" r="14" fill="#e8d59a"/><circle cx="905" cy="115" r="6" fill="#e8d59a"/>
+      <path id="clock" clip-path="url(#mc)" fill="#141433" opacity=".55" d=""/>
+    </g>
+    <path d="M0 300 C200 240 360 250 560 290 S900 250 1200 280 V420 H0Z" fill="#26265a"/>
+    <path d="M0 340 C240 300 420 330 640 345 S1000 300 1200 330 V420 H0Z" fill="#1d1d49"/>
+    <g fill="#f6e7b4" opacity=".9"><rect x="230" y="318" width="9" height="11" rx="2"/><rect x="246" y="318" width="9" height="11" rx="2"/></g>
+    <path d="M205 340 L245 300 L285 340 V372 H205Z" fill="#14143a"/>
+    <path d="M0 380 C300 360 600 395 900 372 S1100 370 1200 385 V420 H0Z" fill="#17173c"/>
+  </svg>
+  <div class="cap">
+    <h1>Bedtime story time</h1>
+    <p id="tonight">Ten quiet minutes, the same way every night.</p>
+  </div>
+</div>
+<div class="dim"></div>
+
+<div class="wrap">
+  <aside>
+    <div class="panel">
+      <ol class="steps" id="steps">
+        <li data-s="0"><span class="t">1 min</span><span><b>Breathe with the moon</b><br>Smell the flower, blow out the candle.</span></li>
+        <li data-s="1"><span class="t">8 min</span><span><b>Tonight's story</b><br>Eyes can close while you listen.</span></li>
+        <li data-s="2"><span class="t">1 min</span><span><b>Goodnight</b><br>Three good things, then sleep.</span></li>
+      </ol>
+      <p class="status" id="status" aria-live="polite">Ready when you are.</p>
+      <div class="row">
+        <button class="go" id="start">Start the ritual</button>
+        <button id="pause" disabled>Pause</button>
+        <button id="stop" disabled>Stop</button>
+      </div>
+      <label for="kid">Hero's name</label>
+      <input id="kid" placeholder="e.g. Mia" maxlength="20" autocomplete="off">
+      <label for="voice">Voice</label>
+      <select id="voice"><option value="">Device default</option></select>
+      <label for="rate">Reading speed</label>
+      <div class="range"><input type="range" id="rate" min="0.6" max="1" step="0.05" value="0.8"><span id="ratev">0.8</span></div>
+      <label>Nights together</label>
+      <div class="stars" id="stars"></div>
+      <p class="note" id="streak"></p>
+      <p class="note">Tip: you can turn the read-aloud off and read the story yourself. Your voice is the best one.</p>
+      <label class="note" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="self" style="width:20px;min-height:20px"> I'll read it myself</label>
+    </div>
+  </aside>
+  <main>
+    <div class="days" id="days" role="group" aria-label="Choose a night"></div>
+    <h2 id="title"></h2>
+    <p class="meta" id="meta"></p>
+    <div class="story" id="story"></div>
+  </main>
+</div>
+
+<script>
+{
+const STORIES=[
+{day:"Sunday",title:"The Moon's Lost Button",p:[
+"Once upon a time, high above a little sleepy town, the Moon was getting dressed for the night. She put on her silver coat, the one with seven shiny buttons. But when she looked down, there were only six.",
+"\"Oh dear,\" said the Moon softly. \"My little button has fallen down to the earth.\"",
+"Down in the town, {N} was looking out of the window in cosy pyjamas. Something small and bright went twinkle, twinkle, plop, right into the garden.",
+"{N} put on slippers and tiptoed outside. There, in the soft grass, lay a tiny round button, glowing like a warm night-light.",
+"\"This must belong to someone special,\" whispered {N}.",
+"A small grey owl landed on the fence. \"Hoo,\" said the owl. \"That is the Moon's button. She will be cold without it. Shall we take it back?\"",
+"\"But the Moon is so high,\" said {N}.",
+"\"Then we will go slowly,\" said the owl, \"one gentle step at a time.\"",
+"They walked to the top of the hill. The grass was cool. The crickets were singing a quiet song, cree, cree, cree. At the top, a ladder made of moonbeams reached up into the sky.",
+"{N} climbed one step. Then another. Each step was soft, like stepping on a pillow. The town grew small and twinkly below, with all its windows glowing yellow, one by one going dark as people went to sleep.",
+"Up and up they went, past a sleepy cloud that yawned a big cloudy yawn. Past a star who waved hello. At last they reached the Moon.",
+"\"You found my button,\" said the Moon, and her face became even brighter. \"Thank you, {N}.\"",
+"{N} held the button up, and the Moon sewed it back on with a thread of starlight. Now she had seven shiny buttons again.",
+"\"I would like to give you something too,\" said the Moon. She took a little bit of her glow and placed it gently on {N}'s heart. \"Whenever you feel worried in the night, remember that I am up here, watching over you.\"",
+"{N} felt warm all over, like a hug from the inside.",
+"Then the owl and {N} climbed back down the moonbeam ladder, slowly, slowly, one step at a time. The cloud was fast asleep now. The star was twinkling very softly.",
+"Back home, {N} snuggled into bed. The blanket was warm. The pillow was soft. Through the window, the Moon shone bright, with all seven buttons sparkling.",
+"\"Goodnight, Moon,\" whispered {N}.",
+"\"Goodnight, {N},\" whispered the Moon. \"Sleep well.\"",
+"And {N}'s eyes grew heavy, and heavier, and closed. The end."
+]},
+{day:"Monday",title:"Pip the Little Cloud",p:[
+"In the big blue sky lived a little cloud called Pip. Pip was small and fluffy, like a puff of cotton. All day long Pip floated about, looking at the world below.",
+"Pip saw children playing in the park. Pip saw a dog chasing a ball. Pip saw a farmer planting seeds in neat little rows.",
+"\"I wish I could help someone,\" Pip said. \"But I am only a small cloud.\"",
+"That afternoon, Pip floated over a garden where {N} was looking sadly at a flower. The flower was droopy and thirsty. Its petals hung down low.",
+"\"Poor flower,\" said {N}. \"It needs some water.\"",
+"Pip had an idea. Pip took a big, deep breath, in through the nose, and held it, and then let it out very slowly. Pitter, patter, pitter, patter. Tiny raindrops fell from Pip, soft and gentle, right onto the flower.",
+"The flower drank and drank. Slowly, its stem stood up tall. Its petals opened wide, pink and happy.",
+"{N} looked up and saw the little cloud. \"Thank you, little cloud!\" {N} called, and waved.",
+"Pip felt so proud and so warm that Pip turned a little bit pink, the way clouds do at sunset.",
+"The sun began to go down. The sky turned orange, then rosy, then lavender. Pip's friends, the big clouds, drifted over.",
+"\"Come, Pip,\" they said. \"It is time to rest.\"",
+"So all the clouds gathered at the edge of the sky, near the hills. They snuggled close together, like a big fluffy blanket.",
+"Pip was a little bit tired after all that helping. Pip took one more big slow breath in, and let it out. Ahh.",
+"Down below, {N} was taking a bath, then putting on pyjamas, then brushing teeth, swish, swish, swish.",
+"When {N} climbed into bed, the window showed a sky full of stars, and one small cloud, glowing silver in the moonlight.",
+"\"Goodnight, Pip,\" said {N}.",
+"Pip was too sleepy to answer, but Pip gave a tiny, happy sigh, and the sigh became a soft breeze that came in through the window, cool and gentle on {N}'s cheek.",
+"Tomorrow there would be more flowers to help. Tomorrow there would be more sky to float in. But tonight was for resting.",
+"{N} closed both eyes. Breathe in. Breathe out. Just like Pip.",
+"And the whole sky, and the whole garden, and {N}, fell gently asleep. The end."
+]},
+{day:"Tuesday",title:"The Sleepy Train",p:[
+"Every night, when the sun goes down, a little train called Toot wakes up. Toot is not a fast train. Toot is the sleepy train, and Toot's job is to carry everyone gently into dreamland.",
+"Chuff, chuff, chuff. Toot rolled slowly out of the station, with a soft blue lantern on the front.",
+"The first stop was the Farm. The cows were standing in the field. \"All aboard for sleepy land,\" said Toot. The cows climbed into the first carriage and lay down on soft hay. \"Moo,\" they said, very quietly, and closed their big brown eyes.",
+"Chuff, chuff, chuff. The next stop was the Pond. The ducks waddled in, one, two, three, four, five. They tucked their heads under their wings and went quiet.",
+"Chuff, chuff, chuff. The next stop was the Forest. A family of bunnies hopped aboard, and a hedgehog, and a little fox with a fluffy tail. They curled up together in a cosy pile.",
+"Chuff, chuff, chuff. The train went over a little bridge, and the river below sang a soft song: shh, shh, shh.",
+"The last stop was a little house with a yellow door. In the window was {N}, in pyjamas, holding a favourite teddy.",
+"\"Toot, toot,\" called the train, very softly so it would not wake the neighbours. \"Is anyone ready for dreamland?\"",
+"\"Me,\" said {N}. \"And Teddy too.\"",
+"{N} climbed into the very last carriage. It had a little bed inside, with a warm blanket and a pillow as soft as a cloud. Teddy snuggled in close.",
+"The train began to move again. Chuff, chuff, chuff, slower now. Chuff... chuff... chuff.",
+"Out of the window, {N} could see the stars coming out. One, then two, then too many to count. The moon was rising, round and silver, smiling down.",
+"The cows were sleeping. The ducks were sleeping. The bunnies and the hedgehog and the little fox were sleeping.",
+"The train rocked gently from side to side, side to side, like a cradle.",
+"\"Where are we going?\" asked {N}, with a big yawn.",
+"\"To the land of good dreams,\" said Toot. \"Where you can fly, and dance, and play with all your friends. And in the morning, I will bring you home again, safe and sound.\"",
+"{N} smiled. {N}'s eyes were getting heavy. The blanket was warm, and Teddy was soft, and the train went chuff... chuff... chuff...",
+"Slower and slower. Quieter and quieter.",
+"Until everything was still, and everyone on the sleepy train was fast asleep.",
+"Goodnight, Toot. Goodnight, {N}. The end."
+]},
+{day:"Wednesday",title:"The Turtle Who Took Her Time",p:[
+"By a calm blue sea lived a turtle called Tilly. Tilly did everything slowly. She walked slowly. She ate slowly. She even smiled slowly, starting at one corner of her mouth and going all the way to the other.",
+"The crabs on the beach were always in a hurry. Scuttle, scuttle, scuttle. \"Hurry up, Tilly!\" they said. \"You will miss everything!\"",
+"But Tilly just smiled her slow smile. \"When I go slowly,\" she said, \"I see so many lovely things.\"",
+"One evening, {N} was walking along the beach, holding a bucket. The sand was warm under bare feet. {N} saw Tilly walking very, very slowly towards the water.",
+"\"Hello, Turtle,\" said {N}. \"Where are you going?\"",
+"\"I am going to watch the sun go to bed,\" said Tilly. \"Would you like to come?\"",
+"So {N} walked beside Tilly, slowly, slowly. And because they went slowly, {N} saw things that were never there before.",
+"A tiny shell, pink inside like a seashell ear. A little crab, blowing bubbles. A footprint left by a seagull, shaped like an arrow.",
+"They sat down together at the edge of the water. The waves came in, whoosh, and went out, shhh. In, whoosh. Out, shhh.",
+"\"Let us breathe like the waves,\" said Tilly. \"Breathe in as the wave comes in.\"",
+"{N} breathed in, slowly, as the wave rolled up the sand.",
+"\"And breathe out as the wave goes back.\"",
+"{N} breathed out, slowly, as the wave slid back into the sea.",
+"They did it again. In, whoosh. Out, shhh. {N}'s body felt soft and heavy, like warm sand.",
+"The sun touched the sea. It turned the water gold, then orange, then pink. Then, very slowly, the sun slipped down under the edge of the world.",
+"\"Goodnight, Sun,\" said Tilly.",
+"\"Goodnight, Sun,\" said {N}.",
+"The first star came out above them. Then another. The crabs had all gone home to bed. The beach was quiet and peaceful.",
+"\"It is time for me to sleep in the sea,\" said Tilly, \"and time for you to sleep in your bed. Will you come and walk slowly with me again?\"",
+"\"Yes,\" said {N}, with a sleepy smile, a slow smile, just like Tilly's.",
+"And {N} went home and climbed into bed and listened, and far away, the waves were still whispering. Whoosh. Shhh. Whoosh. Shhh. Until {N} was fast asleep. The end."
+]},
+{day:"Thursday",title:"The Little Bear's Blanket",p:[
+"Deep in a quiet forest, in a cave with a round wooden door, lived a little bear called Bramble. Every night, Bramble slept under his favourite blanket. It was blue, with yellow stars, and it smelled like honey and home.",
+"One windy afternoon, Bramble hung his blanket on a branch to air it out. Whoosh! The wind picked it up and carried it away over the trees.",
+"\"Oh no,\" cried Bramble. \"My blanket! How will I sleep tonight?\"",
+"{N} was in the forest picking blackberries and heard the little bear. \"Don't worry, Bramble,\" said {N}. \"I'll help you look.\"",
+"So off they went together. First they asked the squirrel. \"Have you seen a blue blanket with yellow stars?\"",
+"\"I saw it fly past the big oak tree,\" said the squirrel, and pointed with her fluffy tail.",
+"At the big oak tree, they asked the robin. \"Have you seen a blue blanket with yellow stars?\"",
+"\"It floated down to the meadow,\" sang the robin.",
+"In the meadow they found a family of little mice. And there was the blanket! The mice had found it and were all snuggled underneath it, their tiny noses poking out.",
+"\"We were cold,\" squeaked the smallest mouse, \"and this was so warm.\"",
+"Bramble looked at the little mice. He looked at his blanket. He thought very hard.",
+"Then {N} had an idea. \"Bramble, your blanket is big. Maybe there is room for everyone.\"",
+"So that night, they all went back to Bramble's cave. Bramble lay down. The mice curled up beside him. {N} sat on the edge and pulled the blue blanket with the yellow stars over all of them.",
+"It was big enough. It was just right. Everyone was warm.",
+"Outside, the wind stopped blowing. The forest became very still. An owl said, \"Hoo, hoo,\" very softly, as if to say goodnight.",
+"\"Thank you, {N},\" whispered Bramble. \"Sharing makes the blanket even warmer.\"",
+"Then {N} walked home under the stars, and climbed into a cosy bed, and pulled up a soft blanket right to the chin.",
+"{N} thought about Bramble and the little mice, all snuggled together, all safe and warm.",
+"{N}'s toes were warm. {N}'s tummy was warm. {N}'s heart was warm too.",
+"And with one big, happy yawn, {N} drifted off to sleep. The end."
+]},
+{day:"Friday",title:"The Firefly Lantern",p:[
+"On the edge of a quiet meadow lived a tiny firefly called Glim. Glim's light was very small, smaller than all the other fireflies. When they flew together, the others shone like bright little lamps. Glim only went flicker... flicker.",
+"\"My light is too little,\" Glim sighed. \"Nobody can even see it.\"",
+"That evening, {N} was in the garden with Grandma, catching the last bit of daylight. Grandma had an old glass lantern with nothing inside.",
+"\"When I was little,\" said Grandma, \"the fireflies would come and visit my lantern, just for a while, and make it glow.\"",
+"{N} held up the lantern and waited. The big bright fireflies zoomed past, too busy to stop. Zip! Zoom!",
+"But Glim flew over very slowly, and landed right on the edge of the lantern.",
+"\"Hello,\" whispered {N}. \"Would you like to come inside for a little visit?\"",
+"Glim flew inside. Flicker... flicker. The light was small and soft and golden.",
+"\"Oh,\" said {N}. \"It's perfect. It's just right for bedtime. Big lights keep me awake, but this one is gentle.\"",
+"Glim had never heard anyone say that before. Glim felt so happy that the little light glowed a tiny bit warmer.",
+"{N} carried the lantern inside, very carefully, and put it on the table beside the bed. The room was filled with a soft golden glow, like the sky just after the sun goes down.",
+"Grandma tucked {N} in. \"Some lights are for running and playing,\" she said. \"And some lights are for resting. Both are important.\"",
+"{N} watched Glim's light. Flicker... flicker. It was slow, like breathing. In, and glow. Out, and dim. In, and glow. Out, and dim.",
+"{N} breathed along with it. In... and out. In... and out.",
+"\"Glim,\" said {N} sleepily, \"will you stay until I fall asleep?\"",
+"Flicker, said Glim, which in firefly language means yes.",
+"Outside, the big fireflies were going home. The meadow was getting quiet. The moon was rising over the trees.",
+"When {N}'s eyes were closed and {N}'s breathing was slow and deep, Grandma opened the little lantern door. Glim flew out of the window and up toward the stars, glowing just a little brighter than before.",
+"Because Glim knew now. Even the smallest light can make someone feel safe.",
+"Goodnight, Glim. Goodnight, {N}. The end."
+]},
+{day:"Saturday",title:"The Star Who Wanted to Sing",p:[
+"High up in the night sky lived a little star called Lumi. All the stars twinkled, but Lumi wanted to do something more. Lumi wanted to sing.",
+"But every time Lumi tried, the song came out wobbly and squeaky. \"La, la, laaa,\" went Lumi, and the big stars said, \"Shhh, little one. Stars do not sing.\"",
+"Far below, {N} could not fall asleep. {N} was sitting by the window, looking up at the sky, feeling a little bit wiggly.",
+"Lumi saw {N} and twinkled extra bright. \"Hello down there,\" Lumi called. \"Can't you sleep either?\"",
+"\"No,\" said {N}. \"My body is still too busy.\"",
+"\"Maybe I can help,\" said Lumi. \"But I need a song, and I don't know a good one.\"",
+"{N} thought for a moment. Then {N} remembered the song that was always sung at bedtime, the soft, slow one.",
+"\"I know one,\" said {N}. \"But you have to sing it very quietly, and very slowly.\"",
+"So {N} hummed it, hmm, hmm, hmmm, and Lumi listened carefully. Then Lumi tried. This time Lumi did not go loud or fast. Lumi went soft and slow. Hmm... hmm... hmmm.",
+"And oh, it was beautiful. The song floated across the sky like a silver ribbon.",
+"The big stars stopped twinkling to listen. The moon leaned closer. Even the wind stopped to hear.",
+"Down in the forest, the birds tucked their heads under their wings. In the fields, the sheep lay down in the soft grass. In the town, the cats curled up on their cushions.",
+"And {N} felt the wiggles go out of fingers, then out of toes, then out of tummy. {N}'s body felt soft and heavy, like a sleepy kitten.",
+"{N} climbed back into bed and pulled the blanket up. The song came in through the window, gentle and warm.",
+"\"Thank you, Lumi,\" {N} whispered. \"You are a very good singer.\"",
+"\"Thank you for teaching me,\" Lumi whispered back. \"From now on, every night, I will sing this song for all the children who can't sleep.\"",
+"And Lumi kept singing, softer and softer. Hmm... hmm... hmmm.",
+"So tonight, if you listen very carefully, with your eyes closed, you might hear it too. A little star, singing just for you.",
+"Hmm... hmm... hmmm.",
+"Goodnight, Lumi. Goodnight, {N}. Sweet dreams. The end."
+]}
+];
+const $=id=>document.getElementById(id);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=new Date().getDay();
+let cur=today,step=-1,running=false,paused=false,timers=[],paraI=0;
+const synth=window.speechSynthesis;
+
+// sky stars
+{let s=7,out="";const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<70;i++){const x=r()*1200,y=r()*260,rad=.6+r()*1.6;out+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${rad.toFixed(1)}" fill="#fff" opacity="${(.3+r()*.6).toFixed(2)}"/>`}$("sky").innerHTML=out}
+
+function name(){return ($("kid").value.trim()||"Little One")}
+function paras(){return STORIES[cur].p.map(t=>t.split("{N}").join(name()))}
+function render(){
+  const st=STORIES[cur];
+  $("days").innerHTML=STORIES.map((s,i)=>`<button data-d="${i}" aria-pressed="${i===cur}">${s.day.slice(0,3)}${i===today?" · tonight":""}</button>`).join("");
+  $("title").textContent=st.title;
+  const words=paras().join(" ").split(/\s+/).length;
+  $("meta").textContent=`${st.day}'s story · about ${Math.round(words/(130*+$("rate").value)+.5)} minutes read aloud`;
+  $("story").innerHTML=paras().map((t,i)=>`<p data-i="${i}">${esc(t)}</p>`).join("");
+  $("tonight").textContent=`Tonight: ${STORIES[today].title}`;
+}
+function renderStars(){
+  const nights=LS.get("bed.nights",[]);
+  const n=nights.length,show=Math.max(14,Math.ceil((n+1)/7)*7);
+  $("stars").innerHTML=Array.from({length:Math.min(show,63)},(_,i)=>`<span class="${i<n?"lit":""}"></span>`).join("");
+  $("streak").textContent=n?`${n} night${n>1?"s":""} of stories so far. Every star is one bedtime together.`:"A star lights up each night you finish the ritual.";
+}
+function markNight(){
+  const d=new Date(),k=`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+  const nights=LS.get("bed.nights",[]);if(!nights.includes(k)){nights.push(k);LS.set("bed.nights",nights)}renderStars();
+}
+function setStep(i){step=i;document.querySelectorAll("#steps li").forEach(li=>{const s=+li.dataset.s;li.classList.toggle("on",s===i);li.classList.toggle("done",s<i)})}
+function clockFill(f){ // shade the moon like a clock as the ritual goes
+  const cx=880,cy=140,r=70;if(f<=0){$("clock").setAttribute("d","");return}
+  if(f>=1){$("clock").setAttribute("d",`M${cx} ${cy-r}A${r} ${r} 0 1 1 ${cx-.01} ${cy-r}Z`);return}
+  const a=f*2*Math.PI,x=cx+r*Math.sin(a),y=cy-r*Math.cos(a);
+  $("clock").setAttribute("d",`M${cx} ${cy}L${cx} ${cy-r}A${r} ${r} 0 ${f>.5?1:0} 1 ${x.toFixed(1)} ${y.toFixed(1)}Z`);
+}
+function clear(){timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];try{synth&&synth.cancel()}catch(e){}}
+function say(text,onend){
+  if(!synth||$("self").checked){const t=setTimeout(onend,Math.max(2500,text.split(/\s+/).length*520));timers.push(t);return}
+  const u=new SpeechSynthesisUtterance(text);u.rate=+$("rate").value;u.pitch=1.05;
+  const v=synth.getVoices().find(v=>v.name===$("voice").value);if(v)u.voice=v;
+  u.onend=()=>{if(running&&!paused)onend()};u.onerror=()=>{};synth.speak(u);
+}
+function breathe(){
+  setStep(0);$("status").textContent="Breathe in as the moon grows… and out as it shrinks.";
+  let n=0;const moon=$("moon");
+  say(`Hello ${name()}. Let's breathe with the moon. Breathe in, like smelling a flower. And breathe out, like blowing out a candle.`,()=>{});
+  const iv=setInterval(()=>{if(paused)return;n++;moon.style.transform=n%2?"scale(1.18)":"scale(1)";clockFill(n*4/600);if(n>=14){clearInterval(iv);moon.style.transform="scale(1)";story()}},4000);
+  timers.push(iv);
+}
+function story(){
+  setStep(1);paraI=0;$("story").classList.add("playing");
+  $("status").textContent=$("self").checked?"Your turn to read. The highlight moves along gently.":`Listening to “${STORIES[cur].title}”`;
+  const ps=paras(),total=ps.length;
+  const next=()=>{
+    if(!running)return;
+    document.querySelectorAll("#story p").forEach(p=>p.classList.toggle("cur",+p.dataset.i===paraI));
+    const el=document.querySelector(`#story p[data-i="${paraI}"]`);if(el)el.scrollIntoView({block:"center",behavior:"smooth"});
+    clockFill(.1+.8*paraI/total);
+    if(paraI>=total){goodnight();return}
+    const t=ps[paraI++];say(t,()=>{const g=setTimeout(next,700);timers.push(g)});
+  };next();
+}
+function goodnight(){
+  setStep(2);$("story").classList.remove("playing");clockFill(.95);
+  $("status").textContent="Whisper three good things from today. Then lights off.";
+  say(`Goodnight, ${name()}. Can you think of three good things from today? One. Two. Three. You are safe, and you are loved. Sweet dreams.`,()=>{
+    const g=setTimeout(finish,20000);timers.push(g)});
+  if(!synth||$("self").checked){}
+}
+function finish(){clear();clockFill(1);running=false;markNight();setStep(3);$("status").textContent="Goodnight. A new star is lit.";btns()}
+function btns(){$("start").disabled=running;$("pause").disabled=!running;$("stop").disabled=!running;$("pause").textContent=paused?"Resume":"Pause";document.body.classList.toggle("night",running)}
+
+$("start").addEventListener("click",()=>{clear();running=true;paused=false;btns();try{synth&&synth.cancel()}catch(e){}breathe()});
+$("pause").addEventListener("click",()=>{paused=!paused;try{if(synth){paused?synth.pause():synth.resume()}}catch(e){}btns()});
+$("stop").addEventListener("click",()=>{clear();running=false;paused=false;setStep(-1);clockFill(0);$("story").classList.remove("playing");$("status").textContent="Stopped. Start again any time.";btns()});
+$("days").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||running)return;cur=+b.dataset.d;render()});
+$("kid").addEventListener("input",()=>{LS.set("bed.name",$("kid").value);if(!running)render()});
+$("rate").addEventListener("input",()=>{$("ratev").textContent=$("rate").value;LS.set("bed.rate",$("rate").value);render()});
+$("voice").addEventListener("change",()=>LS.set("bed.voice",$("voice").value));
+$("self").addEventListener("change",()=>LS.set("bed.self",$("self").checked));
+
+function loadVoices(){if(!synth)return;const vs=synth.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length)return;
+  const saved=LS.get("bed.voice","");$("voice").innerHTML='<option value="">Device default</option>'+vs.map(v=>`<option value="${esc(v.name)}">${esc(v.name)}</option>`).join("");$("voice").value=vs.some(v=>v.name===saved)?saved:""}
+if(synth){loadVoices();synth.onvoiceschanged=loadVoices}else{$("self").checked=true}
+
+$("kid").value=LS.get("bed.name","");$("rate").value=LS.get("bed.rate","0.8");$("ratev").textContent=$("rate").value;$("self").checked=LS.get("bed.self",!synth);
+render();renderStars();
+}
+</script>
+</body>
+</html>
